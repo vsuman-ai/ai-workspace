@@ -1,0 +1,23 @@
+{{- if and (index .Values "sentiment-classification" "enabled") (index .Values "sentiment-classification" "autoscaling" "enabled") }}
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: {{ index .Values "sentiment-classification" "name" }}
+  namespace: {{ .Values.namespace }}
+  labels:
+    {{- include "ai-inference-stack.labels" . | nindent 4 }}
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: {{ index .Values "sentiment-classification" "name" }}
+  minReplicas: {{ index .Values "sentiment-classification" "autoscaling" "minReplicas" }}
+  maxReplicas: {{ index .Values "sentiment-classification" "autoscaling" "maxReplicas" }}
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: {{ index .Values "sentiment-classification" "autoscaling" "targetCPUUtilizationPercentage" }}
+{{- end }}

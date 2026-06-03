@@ -1,0 +1,86 @@
+{{- if .Values.triton.enabled }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Values.triton.name }}
+  namespace: {{ .Values.namespace }}
+  labels:
+    {{- include "ai-inference-stack.labels" . | nindent 4 }}
+    {{- include "ai-inference-stack.triton.selectorLabels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.triton.replicaCount }}
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      {{- include "ai-inference-stack.triton.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "ai-inference-stack.triton.selectorLabels" . | nindent 8 }}
+    spec:
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      runtimeClassName: {{ .Values.triton.runtimeClassName }}
+      initContainers:
+        - name: model-downloader
+          image: python:3.10-slim
+          command:
+            - bash
+            - -c
+            - |
+              pip install -q huggingface_hub &&
+              hf download {{ .Values.triton.modelRepository.hfRepo }} \
+                --repo-type model \
+                --local-dir {{ .Values.triton.modelRepository.mountPath }} &&
+              rm -rf {{ .Values.triton.modelRepository.mountPath }}/.cache /root/.cache/huggingface
+          env:
+            - name: HF_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.triton.modelRepository.hfTokenSecret }}
+                  key: HF_TOKEN
+          volumeMounts:
+            - name: model-repository
+              mountPath: {{ .Values.triton.modelRepository.mountPath }}
+      containers:
+        - name: {{ .Values.triton.name }}
+          image: "{{ .Values.triton.image.repository }}:{{ .Values.triton.image.tag }}"
+          imagePullPolicy: {{ .Values.triton.image.pullPolicy }}
+          args:
+            {{- toYaml .Values.triton.args | nindent 12 }}
+          ports:
+            - name: http
+              containerPort: {{ .Values.triton.ports.http }}
+              protocol: TCP
+            - name: grpc
+              containerPort: {{ .Values.triton.ports.grpc }}
+              protocol: TCP
+            - name: metrics
+              containerPort: {{ .Values.triton.ports.metrics }}
+              protocol: TCP
+          livenessProbe:
+            httpGet:
+              path: /v2/health/live
+              port: {{ .Values.triton.ports.http }}
+            initialDelaySeconds: 60
+            periodSeconds: 20
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /v2/health/ready
+              port: {{ .Values.triton.ports.http }}
+            initialDelaySeconds: 60
+            periodSeconds: 10
+            failureThreshold: 3
+          volumeMounts:
+            - name: model-repository
+              mountPath: {{ .Values.triton.modelRepository.mountPath }}
+          resources:
+            {{- toYaml .Values.triton.resources | nindent 12 }}
+      volumes:
+        - name: model-repository
+          emptyDir: {}
+{{- end }}

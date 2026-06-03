@@ -1,0 +1,27 @@
+{{- if .Values.triton.enabled }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Values.triton.name }}
+  namespace: {{ .Values.namespace }}
+  labels:
+    {{- include "ai-inference-stack.labels" . | nindent 4 }}
+    {{- include "ai-inference-stack.triton.selectorLabels" . | nindent 4 }}
+spec:
+  type: {{ .Values.triton.service.type }}
+  selector:
+    {{- include "ai-inference-stack.triton.selectorLabels" . | nindent 4 }}
+  ports:
+    - name: http
+      port: {{ .Values.triton.ports.http }}
+      targetPort: {{ .Values.triton.ports.http }}
+      protocol: TCP
+    - name: grpc
+      port: {{ .Values.triton.ports.grpc }}
+      targetPort: {{ .Values.triton.ports.grpc }}
+      protocol: TCP
+    - name: metrics
+      port: {{ .Values.triton.ports.metrics }}
+      targetPort: {{ .Values.triton.ports.metrics }}
+      protocol: TCP
+{{- end }}
