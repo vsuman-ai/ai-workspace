@@ -1,0 +1,54 @@
+{{- if index .Values "sentiment-classification" "enabled" }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ index .Values "sentiment-classification" "name" }}
+  namespace: {{ .Values.namespace }}
+  labels:
+    {{- include "ai-inference-stack.labels" . | nindent 4 }}
+    {{- include "ai-inference-stack.sentiment.selectorLabels" . | nindent 4 }}
+spec:
+  {{- if not (index .Values "sentiment-classification" "autoscaling" "enabled") }}
+  replicas: {{ index .Values "sentiment-classification" "replicaCount" }}
+  {{- end }}
+  selector:
+    matchLabels:
+      {{- include "ai-inference-stack.sentiment.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "ai-inference-stack.sentiment.selectorLabels" . | nindent 8 }}
+    spec:
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      containers:
+        - name: {{ index .Values "sentiment-classification" "name" }}
+          image: "{{ index .Values "sentiment-classification" "image" "repository" }}:{{ index .Values "sentiment-classification" "image" "tag" }}"
+          imagePullPolicy: {{ index .Values "sentiment-classification" "image" "pullPolicy" }}
+          ports:
+            - name: http
+              containerPort: {{ index .Values "sentiment-classification" "containerPort" }}
+              protocol: TCP
+          env:
+            {{- range $key, $value := index .Values "sentiment-classification" "env" }}
+            - name: {{ $key }}
+              value: {{ $value | quote }}
+            {{- end }}
+          livenessProbe:
+            tcpSocket:
+              port: {{ index .Values "sentiment-classification" "containerPort" }}
+            initialDelaySeconds: 30
+            periodSeconds: 15
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /docs
+              port: {{ index .Values "sentiment-classification" "containerPort" }}
+            initialDelaySeconds: 30
+            periodSeconds: 10
+            failureThreshold: 3
+          resources:
+            {{- toYaml (index .Values "sentiment-classification" "resources") | nindent 12 }}
+{{- end }}

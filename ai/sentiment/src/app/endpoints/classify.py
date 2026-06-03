@@ -14,3 +14,6 @@ def predict(payload: SentimentClassifierRequest,
             classifier: SentimentService = Depends(Provide[AppContainer.sentiment_service]), ) -> List[SentimentClassifierResponse]:
     texts = [payload.content]
     return classifier.predict(texts=texts, max_length=MAX_LENGTH)
+
+
+

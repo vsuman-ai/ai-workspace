@@ -7,3 +7,6 @@ __pycache__/
 dist/*
 /.envrc
 /creds.txt
+####### codeing agents #######
+/graphify-out/
+####### codeing agents #######

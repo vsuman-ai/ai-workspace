@@ -1,0 +1,19 @@
+{{- if index .Values "sentiment-classification" "enabled" }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ index .Values "sentiment-classification" "name" }}
+  namespace: {{ .Values.namespace }}
+  labels:
+    {{- include "ai-inference-stack.labels" . | nindent 4 }}
+    {{- include "ai-inference-stack.sentiment.selectorLabels" . | nindent 4 }}
+spec:
+  type: {{ index .Values "sentiment-classification" "service" "type" }}
+  selector:
+    {{- include "ai-inference-stack.sentiment.selectorLabels" . | nindent 4 }}
+  ports:
+    - name: http
+      port: {{ index .Values "sentiment-classification" "service" "port" }}
+      targetPort: {{ index .Values "sentiment-classification" "containerPort" }}
+      protocol: TCP
+{{- end }}
