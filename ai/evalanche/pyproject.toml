@@ -1,0 +1,104 @@
+[project]
+name = "evalanche"
+version = "0.1.0"
+description = "The avalanche of rigorous LLM evaluation - A research-backed, statistically rigorous evaluation platform for LLMs"
+authors = [
+    {name = "Your Name", email = "your.email@example.com"}
+]
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+
+keywords = [
+    "llm",
+    "evaluation",
+    "benchmark",
+    "statistics",
+    "dspy",
+    "structured-outputs",
+    "json-schema",
+    "paired-testing",
+    "attribution",
+]
+
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "Intended Audience :: Developers",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+]
+
+dependencies = [
+    "dspy-ai>=2.4.0",
+    "jsonschema>=4.21.0",
+    "pandas>=2.0.0",
+    "numpy>=1.24.0",
+    "scipy>=1.11.0",
+    "scikit-learn>=1.3.0",
+    "pydantic>=2.0.0",
+    "rich>=13.0.0",
+    "plotly>=5.18.0",
+    "jinja2>=3.1.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.4.0",
+    "pytest-cov>=4.1.0",
+    "black>=23.0.0",
+    "ruff>=0.1.0",
+    "mypy>=1.7.0",
+    "ipython>=8.12.0",
+    "jupyter>=1.0.0",
+    "notebook>=7.0.0",
+]
+
+semantic = [
+    "rouge-score>=0.1.2",
+    "bert-score>=0.3.13",
+    "sentence-transformers>=2.2.0",
+]
+
+full = [
+    "evalanche[dev,semantic]",
+    "openai>=1.0.0",
+    "anthropic>=0.18.0",
+    "transformers>=4.36.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/[your-username]/evalanche"
+Documentation = "https://github.com/[your-username]/evalanche/tree/main/docs"
+Repository = "https://github.com/[your-username]/evalanche"
+Issues = "https://github.com/[your-username]/evalanche/issues"
+
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["evalanche"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = "test_*.py"
+python_classes = "Test*"
+python_functions = "test_*"
+
+[tool.black]
+line-length = 100
+target-version = ['py310', 'py311', 'py312']
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+select = ["E", "F", "I", "N", "W", "B", "C4", "UP"]
+
+[tool.mypy]
+python_version = "3.10"
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = true
