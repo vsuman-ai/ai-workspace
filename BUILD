@@ -73,3 +73,32 @@ docker_environment(
 )
 
 
+docker_image(
+    name="pants_cpu_linux_environment",
+    repository="pants_cpu_linux_environment",
+    instructions=[
+        "FROM python@sha256:4a5330e9f281d53214299d80d98198dcda3ce97ada3f3d48f2e617d43a6e15b3 as deps",
+        "RUN apt update && apt -y install curl wget cmake build-essential git unzip && apt clean",
+        "RUN curl --proto '=https' --tlsv1.2 -fsSL https://static.pantsbuild.org/setup/get-pants.sh | bash",
+    ],
+    build_platform=["linux/amd64"],
+)
+
+run_shell_command(
+    name="local",
+    command=" ".join(
+        [
+            "docker run --rm -i --platform linux/amd64 --runtime=runc",
+            "--workdir /app/workdir",
+            "--net=host",
+            "--shm-size=1g",
+            "-v $PWD:/app/workdir:cached",
+            "-v pants-cache:/root/.cache",
+            "--env-file <(cat .envrc.build | cut -f2 -d' ')",
+            "-e ONTIC_PYTHON_INDEXS_TORCH=https://download.pytorch.org/whl/cpu",
+            "pants_cpu_linux_environment:latest",
+            "/root/.local/bin/pants --pantsrc-files=pants.docker.toml --no-pantsd $@",
+        ]
+    ),
+    workdir=".",
+)

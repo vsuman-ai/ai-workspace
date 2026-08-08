@@ -97,6 +97,8 @@ ai/
 
 # AI/ML Ops
 
+**Developer setup (Mac & Linux):** see [docs/repo/DEVELOPMENT.md](docs/repo/DEVELOPMENT.md) for Pants workflows, `pants local` on Mac, and daily commands.
+
 ## Creating Docker image from pants
 
 #### Steps

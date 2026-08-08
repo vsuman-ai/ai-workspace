@@ -87,8 +87,9 @@ venv_use_symlinks = true
 
 [pex-cli]
 known_versions = [
-  #  "v2.33.4|macos_arm64|d6a4041d52732ea0a323db2bea3e6a5995391fed3bc1f2b81d84ee0bcbc16e7c|4589638", # for mac user enable this
+    "v2.33.4|macos_arm64|d6a4041d52732ea0a323db2bea3e6a5995391fed3bc1f2b81d84ee0bcbc16e7c|4589638",
     "v2.33.4|linux_x86_64|d6a4041d52732ea0a323db2bea3e6a5995391fed3bc1f2b81d84ee0bcbc16e7c|4589638",
+    "v2.33.4|linux_arm64|d6a4041d52732ea0a323db2bea3e6a5995391fed3bc1f2b81d84ee0bcbc16e7c|4589638",
 ]
 version = 'v2.33.4'
 
@@ -109,7 +110,11 @@ default_neuron = [
 
 
 [cli.alias]
+generate-lockfile-cuda = '--pantsrc-files=pants.cuda.toml generate-lockfiles --resolve=default_cuda'
+generate-lockfile-neuron = '--pantsrc-files=pants.neuron.toml generate-lockfiles --resolve=default_neuron'
 generate-lockfile-cpu = '--pantsrc-files=pants.cpu.toml generate-lockfiles --resolve=default_cpu'
+# Mac (and anyone without native linux/amd64): run Pants inside the prod-like Docker image.
+local = '--no-pantsd run :local -- '
 
 [docker]
 use_buildx = false
@@ -130,6 +135,10 @@ args = [
     #    E203 -> Whitespace before :
     "--ignore W503,E203"
 ]
+
+[protoc]
+# 3.20.1 osx-aarch_64 is x86_64-only; breaks Apple Silicon without Rosetta.
+version = "25.2"
 
 [python-protobuf]
 mypy_plugin = false

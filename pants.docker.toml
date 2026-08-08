@@ -1,0 +1,13 @@
+# Used by `pants local …` (Pants inside pants_cpu_linux_environment).
+# Default LMDB map sizes (~256GiB files store) can fail with "Cannot allocate memory"
+# in Docker, especially linux/amd64 on arm64 hosts.
+[GLOBAL]
+pantsd = false
+pantsd_max_memory_usage = "2GiB"
+process_per_child_memory_usage = "4GiB"
+# LMDB on the shared Docker volume can hit mmap / lock errors under Colima; use ephemeral storage.
+local_store_dir = "/tmp/pants-lmdb"
+local_store_shard_count = 4
+local_store_files_max_size_bytes = 2147483648
+local_store_processes_max_size_bytes = 1073741824
+local_store_directories_max_size_bytes = 1073741824
